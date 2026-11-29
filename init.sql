@@ -1,0 +1,8 @@
+CREATE EXTENSION IF NOT EXISTS citext;
+
+CREATE ROLE greenlight
+WITH LOGIN PASSWORD 'pa55word';
+
+GRANT CONNECT ON DATABASE greenlight TO greenlight;
+
+GRANT USAGE, CREATE ON SCHEMA public TO greenlight;
