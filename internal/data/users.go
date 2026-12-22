@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/lib/pq"
-	"greenlight.alexedwards.net/internal/validator"
+	"github.com/yehudahason/greenlight/internal/validator"
 
 	"golang.org/x/crypto/bcrypt"
 )

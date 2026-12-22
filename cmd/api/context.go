@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"greenlight.alexedwards.net/internal/data"
+	"github.com/yehudahason/greenlight/internal/data"
 )
 
 type contextKey string

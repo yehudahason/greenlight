@@ -1,4 +1,4 @@
-module greenlight.alexedwards.net
+module github.com/yehudahason/greenlight
 
 go 1.26.1
 

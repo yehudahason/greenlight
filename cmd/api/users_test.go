@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"greenlight.alexedwards.net/internal/data"
+	"github.com/yehudahason/greenlight/internal/data"
 )
 
 func TestEnableAdminRejectsUnauthorizedRequests(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"database/sql"
 	"time"
 
-	"greenlight.alexedwards.net/internal/validator"
+	"github.com/yehudahason/greenlight/internal/validator"
 )
 
 const (

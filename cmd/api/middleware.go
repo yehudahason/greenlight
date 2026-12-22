@@ -10,8 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"greenlight.alexedwards.net/internal/data"
-	"greenlight.alexedwards.net/internal/validator"
+	"github.com/yehudahason/greenlight/internal/data"
+	"github.com/yehudahason/greenlight/internal/validator"
 
 	"github.com/tomasen/realip"
 	"golang.org/x/time/rate"

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"greenlight.alexedwards.net/internal/validator"
+	"github.com/yehudahason/greenlight/internal/validator"
 
 	"github.com/lib/pq"
 )

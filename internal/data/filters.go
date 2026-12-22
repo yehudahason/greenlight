@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"greenlight.alexedwards.net/internal/validator"
+	"github.com/yehudahason/greenlight/internal/validator"
 )
 
 type Filters struct {

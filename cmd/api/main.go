@@ -13,9 +13,9 @@ import (
 	"sync"
 	"time"
 
-	"greenlight.alexedwards.net/internal/data"
-	"greenlight.alexedwards.net/internal/mailer"
-	"greenlight.alexedwards.net/internal/vcs"
+	"github.com/yehudahason/greenlight/internal/data"
+	"github.com/yehudahason/greenlight/internal/mailer"
+	"github.com/yehudahason/greenlight/internal/vcs"
 
 	_ "github.com/lib/pq"
 )
