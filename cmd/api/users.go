@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
 	"errors"
 	"net/http"
 	"time"
@@ -8,6 +10,38 @@ import (
 	"greenlight.alexedwards.net/internal/data"
 	"greenlight.alexedwards.net/internal/validator"
 )
+
+func (app *application) enableAdminHandler(w http.ResponseWriter, r *http.Request) {
+	if app.config.adminPassword == "" {
+		app.errorResponse(w, r, http.StatusServiceUnavailable, "admin access is disabled")
+		return
+	}
+
+	var input struct {
+		Password string `json:"password"`
+	}
+	if err := app.readJSON(w, r, &input); err != nil {
+		app.badRequestResponse(w, r, err)
+		return
+	}
+
+	expected := sha256.Sum256([]byte(app.config.adminPassword))
+	provided := sha256.Sum256([]byte(input.Password))
+	if subtle.ConstantTimeCompare(expected[:], provided[:]) != 1 {
+		app.errorResponse(w, r, http.StatusForbidden, "incorrect admin password")
+		return
+	}
+
+	user, _ := app.contextGetAuthenticatedUser(r)
+	if err := app.models.Permissions.AddForUser(user.ID, "movies:write"); err != nil {
+		app.serverErrorResponse(w, r, err)
+		return
+	}
+
+	if err := app.writeJSON(w, http.StatusOK, envelope{"message": "movie write access enabled"}, nil); err != nil {
+		app.serverErrorResponse(w, r, err)
+	}
+}
 
 func (app *application) registerUserHandler(w http.ResponseWriter, r *http.Request) {
 	var input struct {

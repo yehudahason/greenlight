@@ -1,0 +1,12 @@
+# Copy this file to .envrc and replace the placeholders.
+# For the local Compose database, use the greenlight role password from init.sql.
+export GREENLIGHT_DB_DSN='postgres://greenlight:YOUR_DB_PASSWORD@localhost:5432/greenlight?sslmode=disable'
+
+export GREENLIGHT_SMTP_HOST='smtp.eu.mailgun.org'
+export GREENLIGHT_SMTP_PORT=587
+export GREENLIGHT_SMTP_SENDER='Greenlight <no-reply@example.com>'
+export GREENLIGHT_SMTP_USERNAME='YOUR_SMTP_USERNAME'
+export GREENLIGHT_SMTP_PASSWORD='YOUR_SMTP_PASSWORD'
+
+# Set a strong, shared password to enable account upgrades.
+export ADMIN_PASSWORD=''

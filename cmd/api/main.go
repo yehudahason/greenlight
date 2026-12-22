@@ -25,9 +25,10 @@ var (
 )
 
 type config struct {
-	port int
-	env  string
-	db   struct {
+	port          int
+	env           string
+	adminPassword string
+	db            struct {
 		dsn          string
 		maxOpenConns int
 		maxIdleConns int
@@ -61,6 +62,7 @@ type application struct {
 
 func main() {
 	var cfg config
+	cfg.adminPassword = os.Getenv("ADMIN_PASSWORD")
 
 	flag.IntVar(&cfg.port, "port", 4000, "API server port")
 	flag.StringVar(&cfg.env, "env", "development", "Environment (development|staging|production)")
@@ -96,6 +98,23 @@ func main() {
 	}
 
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+
+	explicitFlags := make(map[string]bool)
+	flag.Visit(func(f *flag.Flag) {
+		explicitFlags[f.Name] = true
+	})
+	flag.VisitAll(func(f *flag.Flag) {
+		if !strings.HasPrefix(f.Name, "smtp-") || explicitFlags[f.Name] {
+			return
+		}
+		envName := "GREENLIGHT_" + strings.ToUpper(strings.ReplaceAll(f.Name, "-", "_"))
+		if value, ok := os.LookupEnv(envName); ok {
+			if err := flag.Set(f.Name, value); err != nil {
+				logger.Error("invalid SMTP environment variable", "name", envName)
+				os.Exit(1)
+			}
+		}
+	})
 
 	db, err := openDB(cfg)
 	if err != nil {
