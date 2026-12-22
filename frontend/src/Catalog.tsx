@@ -1,4 +1,4 @@
-import { ArrowDownUp, ArrowLeft, ArrowRight, Clapperboard, Clock3, Film, Plus, Search, X } from 'lucide-react'
+import { ArrowDownUp, ArrowLeft, ArrowRight, Clapperboard, Clock3, Film, Plus, Search, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AdminAccess } from './AdminAccess'
 import { ApiError, api, errorMessage, type Movie, type MovieInput, type MoviePage } from './api'
@@ -89,9 +89,15 @@ export function Catalog({ token, onUnauthorized, onActivationRequired }: {
     }
   }
 
+  function adminGranted() {
+    setData((current) => current && { ...current, can_write_movies: true })
+    if (loading) setRefresh((previous) => previous + 1)
+  }
+
   const movies = data?.movies ?? []
   const total = data?.metadata.total_records ?? 0
   const lastPage = data?.metadata.last_page ?? 1
+  const canWrite = data?.can_write_movies === true
   const hasFilters = Boolean(filters.title || filters.genres)
   const filterForm = useRef<HTMLFormElement>(null)
 
@@ -100,14 +106,22 @@ export function Catalog({ token, onUnauthorized, onActivationRequired }: {
       <div className="catalog-heading">
         <div>
           <h1 className="display-heading">Film catalog<span className="brand-period">.</span></h1>
-          <p className="auth-intro">Browse and manage the Greenlight collection.</p>
+          <p className="auth-intro">{canWrite ? 'Browse and manage the Greenlight collection.' : 'Browse the Greenlight collection.'}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <AdminAccess token={token} onUnauthorized={onUnauthorized} />
-          <button className="primary-button" onClick={() => setSelected({ kind: 'new' })}>
-            <Plus size={17} aria-hidden="true" /> Add movie
-          </button>
-        </div>
+        {data && (
+          <div className="flex flex-wrap items-center gap-2">
+            {canWrite ? (
+              <>
+                <span role="status" className="inline-flex items-center gap-2 text-sm font-semibold text-green-800">
+                  <ShieldCheck size={17} aria-hidden="true" /> Admin access enabled
+                </span>
+                <button className="primary-button" onClick={() => setSelected({ kind: 'new' })}>
+                  <Plus size={17} aria-hidden="true" /> Add movie
+                </button>
+              </>
+            ) : <AdminAccess token={token} onUnauthorized={onUnauthorized} onGranted={adminGranted} />}
+          </div>
+        )}
       </div>
       <form ref={filterForm} onSubmit={search} className="filter-bar">
         <label className="field-label">Title
@@ -174,16 +188,17 @@ export function Catalog({ token, onUnauthorized, onActivationRequired }: {
         </nav>
       )}
       {selected && (
-        <MovieDialog selection={selected} token={token} onClose={() => setSelected(null)}
+        <MovieDialog selection={selected} token={token} canWrite={canWrite} onClose={() => setSelected(null)}
           onChanged={movieChanged} onUnauthorized={onUnauthorized} />
       )}
     </main>
   )
 }
 
-function MovieDialog({ selection, token, onClose, onChanged, onUnauthorized }: {
+function MovieDialog({ selection, token, canWrite, onClose, onChanged, onUnauthorized }: {
   selection: MovieSelection
   token: string
+  canWrite: boolean
   onClose: () => void
   onChanged: (deleted: boolean) => void
   onUnauthorized: () => void
@@ -263,10 +278,12 @@ function MovieDialog({ selection, token, onClose, onChanged, onUnauthorized }: {
             <div><dt>Runtime</dt><dd>{movie.runtime}</dd></div>
             <div><dt>Genres</dt><dd>{movie.genres.join(', ')}</dd></div>
           </dl>
-          <div className="dialog-actions">
-            <button className="text-button danger-text" onClick={() => setMode('delete')}>Delete movie</button>
-            <button className="primary-button" onClick={() => setMode('edit')}>Edit movie</button>
-          </div>
+          {canWrite && (
+            <div className="dialog-actions">
+              <button className="text-button danger-text" onClick={() => setMode('delete')}>Delete movie</button>
+              <button className="primary-button" onClick={() => setMode('edit')}>Edit movie</button>
+            </div>
+          )}
         </>
       ) : !error && <p role="status">Loading movie…</p>)}
       {mode === 'edit' && (

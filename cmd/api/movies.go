@@ -200,7 +200,11 @@ func (app *application) listMoviesHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	err = app.writeJSON(w, http.StatusOK, envelope{"movies": movies, "metadata": metadata}, nil)
+	err = app.writeJSON(w, http.StatusOK, envelope{
+		"movies":           movies,
+		"metadata":         metadata,
+		"can_write_movies": app.contextGetPermissions(r).Include("movies:write"),
+	}, http.Header{"Cache-Control": {"private, no-store"}})
 	if err != nil {
 		app.serverErrorResponse(w, r, err)
 	}

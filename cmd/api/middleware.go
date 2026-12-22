@@ -171,7 +171,7 @@ func (app *application) requirePermission(code string, next http.HandlerFunc) ht
 			return
 		}
 
-		next.ServeHTTP(w, r)
+		next.ServeHTTP(w, app.contextSetPermissions(r, permissions))
 	})
 }
 

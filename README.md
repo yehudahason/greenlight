@@ -57,7 +57,8 @@ when starting Vite if your API runs elsewhere.
 
 Register and activate an account using the token from your email. New accounts
 can browse the catalog. Adding, editing, and deleting movies requires the API's
-`movies:write` permission.
+`movies:write` permission. Accounts with that permission see the admin controls
+automatically when they sign in.
 
 To let an activated user grant themselves that permission, set a strong
 `ADMIN_PASSWORD` in the API's local `.envrc` and restart the API. The user

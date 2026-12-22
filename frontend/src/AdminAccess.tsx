@@ -2,12 +2,12 @@ import { ShieldCheck } from 'lucide-react'
 import { useRef, useState, type FormEvent } from 'react'
 import { ApiError, api, errorMessage } from './api'
 
-export function AdminAccess({ token, onUnauthorized }: {
+export function AdminAccess({ token, onUnauthorized, onGranted }: {
   token: string
   onUnauthorized: () => void
+  onGranted: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [enabled, setEnabled] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -23,7 +23,7 @@ export function AdminAccess({ token, onUnauthorized }: {
     try {
       await api('/users/admin', { method: 'PUT', token, body: { password } })
       dialog.current?.close()
-      setEnabled(true)
+      onGranted()
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401) onUnauthorized()
       else setError(errorMessage(failure))
@@ -35,16 +35,12 @@ export function AdminAccess({ token, onUnauthorized }: {
 
   return (
     <>
-      {enabled
-        ? <span role="status" className="inline-flex items-center gap-2 text-sm font-semibold text-green-800">
-            <ShieldCheck size={17} aria-hidden="true" /> Admin access enabled
-          </span>
-        : <button className="secondary-button" onClick={() => {
-            setError('')
-            dialog.current?.showModal()
-          }}>
-            <ShieldCheck size={17} aria-hidden="true" /> Enable admin access
-          </button>}
+      <button className="secondary-button" onClick={() => {
+        setError('')
+        dialog.current?.showModal()
+      }}>
+        <ShieldCheck size={17} aria-hidden="true" /> Enable admin access
+      </button>
       <dialog ref={dialog} className="movie-dialog" aria-labelledby="admin-dialog-title"
         onClose={() => dialog.current?.querySelector('form')?.reset()}
         onCancel={(event) => { if (busy) event.preventDefault() }}>

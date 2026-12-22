@@ -11,6 +11,7 @@ export type MovieInput = Pick<Movie, 'title' | 'year' | 'runtime' | 'genres'>
 
 export type MoviePage = {
   movies: Movie[] | null
+  can_write_movies: boolean
   metadata: {
     current_page?: number
     last_page?: number
